@@ -4,6 +4,7 @@
 #include <iostream>
 #include <vector>
 #include <memory>
+#include <queue>
 
 struct Edge {
     std::string source;
@@ -22,6 +23,7 @@ public:
     void addEdge(const Edge& edge);
     void addVertex(const std::string& vertex);
     void print() const;
+    void BFS(const std::string& startVertex) const;
 private:
     std::vector<std::string> vertices;
     std::vector<std::vector<Edge>> adjacencyList;
@@ -39,6 +41,10 @@ int Graph::getVertexIndex(const std::string& vertex) const {
 }
 
 void Graph::addVertex(const std::string& vertex) {
+    if (getVertexIndex(vertex) != -1) {
+        std::cerr << "El vértice ya existe." << std::endl;
+        return;
+    }
     vertices.push_back(vertex);
     adjacencyList.push_back(std::vector<Edge>());
 }
@@ -61,5 +67,33 @@ void Graph::print() const {
             std::cout << "(" << edge.target << ", " << edge.weight << ") ";
         }
         std::cout << std::endl;
+    }
+}
+
+void Graph::BFS(const std::string& startVertex) const {
+    int startIndex = getVertexIndex(startVertex);
+    if (startIndex == -1) {
+        std::cerr << "El vértice inicial no existe." << std::endl;
+        return;
+    }
+
+    std::vector<bool> visited(vertices.size(), false);
+    std::queue<int> q;
+
+    visited[startIndex] = true;
+    q.push(startIndex);
+
+    while (!q.empty()) {
+        int currentIndex = q.front();
+        q.pop();
+        std::cout << vertices[currentIndex] << " ";
+
+        for (const auto& edge : adjacencyList[currentIndex]) {
+            int neighborIndex = getVertexIndex(edge.target);
+            if (neighborIndex != -1 && !visited[neighborIndex]) {
+                visited[neighborIndex] = true;
+                q.push(neighborIndex);
+            }
+        }
     }
 }
