@@ -1,0 +1,102 @@
+#pragma once
+#include <memory>
+#include <iostream>    
+#include <vector>
+#include <stdexcept>
+#include <cmath>
+
+/**
+ * Heap binario sobre un arreglo (std::vector como almacenamiento está permitido) con un comparador
+ * como parámetro, de modo que la misma clase funcione como MaxHeap o MinHeap. Operaciones: push, 
+ * pop, top, size, empty, y height (altura del árbol).
+ * */ 
+template <typename T>
+struct BinaryHeap {
+    std::vector<T> datos;
+
+    void push(T val) {
+        datos.push_back(std::move(val));
+        siftUp(datos.size() - 1);
+    }
+
+    void pop() {
+        if (datos.empty()) throw std::out_of_range("");
+        datos[0] = std::move(datos.back());
+        datos.pop_back();
+        if (!datos.empty()) siftDown(0);
+    }
+    
+    void print() const {
+        for (const auto& val : datos) {
+            std::cout << val << " ";
+        }
+        std::cout << std::endl;
+    }
+
+    void printTree(size_t index = 0, int depth = 0) const {
+        if (index >= datos.size()) return;
+
+        printTree(2 * index + 2, depth + 1); // Right child
+        std::cout << std::string(depth * 4, ' ') << datos[index] << std::endl; // Current node
+        printTree(2 * index + 1, depth + 1); // Left child
+    }
+
+    const T& top() const {
+        if (datos.empty()) throw std::out_of_range("Heap is empty");
+        return datos[0];
+    }
+
+    const size_t size() const {
+        return datos.size();
+    }
+
+    const bool isEmpty() const {
+        return datos.empty();
+    }
+
+    const size_t height() const {
+        if (datos.empty()) return 0;
+        return static_cast<size_t>(std::floor(std::log2(datos.size()))) + 1;
+    }
+
+private:
+    void siftUp(size_t i) {
+        auto indicePadre = [](size_t i) constexpr noexcept { return (i - 1) / 2; };
+
+        while (i > 0) {
+            size_t parent = indicePadre(i);
+            if (datos[i] > datos[parent]) {
+                std::swap(datos[i], datos[parent]);
+                i = parent;
+            } else {
+                break;
+            }
+        }
+    }
+
+    void siftDown(size_t i) {
+        auto hijoIzquierdo = [](size_t i) constexpr noexcept { return 2 * i + 1; };
+        auto hijoDerecho = [](size_t i) constexpr noexcept { return 2 * i + 2; };
+
+        size_t size = datos.size();
+        bool cambio;
+        do {
+            size_t hijoIzq = hijoIzquierdo(i);
+            size_t hijoDer = hijoDerecho(i);
+            size_t largest = i;
+
+            if (hijoIzq < size && datos[hijoIzq] > datos[largest]) {
+                largest = hijoIzq;
+            }
+            if (hijoDer < size && datos[hijoDer] > datos[largest]) {
+                largest = hijoDer;
+            }
+
+            cambio = largest != i;  // para detener el bucle si no hay cambios
+            if (cambio) {
+                std::swap(datos[i], datos[largest]);
+                i = largest;
+            }
+        } while (cambio);
+    }
+};
