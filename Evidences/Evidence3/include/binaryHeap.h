@@ -41,6 +41,15 @@ struct BinaryHeap {
         printTree(2 * index + 1, depth + 1); // Left child
     }
 
+    void sort() {
+        std::vector<T> sorted;
+        while (!datos.empty()) {
+            sorted.push_back(top());
+            pop();
+        }
+        datos = std::move(sorted);
+    }
+
     const T& top() const {
         if (datos.empty()) throw std::out_of_range("Heap is empty");
         return datos[0];
