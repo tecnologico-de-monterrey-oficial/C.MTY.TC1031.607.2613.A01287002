@@ -5,11 +5,6 @@
 #include <stdexcept>
 #include <cmath>
 
-/**
- * Heap binario sobre un arreglo (std::vector como almacenamiento está permitido) con un comparador
- * como parámetro, de modo que la misma clase funcione como MaxHeap o MinHeap. Operaciones: push, 
- * pop, top, size, empty, y height (altura del árbol).
- * */ 
 template <typename T>
 struct BinaryHeap {
     std::vector<T> datos;
@@ -109,3 +104,14 @@ private:
         } while (cambio);
     }
 };
+
+// Heap Sort usando BinaryHeap (max-heap): se saca el mayor y se coloca al final -> orden ascendente
+template <typename T>
+void heapSort(std::vector<T>& v) {
+    BinaryHeap<T> heap;
+    for (auto& x : v) heap.push(std::move(x));
+    for (size_t i = v.size(); i-- > 0;) {
+        v[i] = heap.top();
+        heap.pop();
+    }
+}

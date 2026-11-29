@@ -8,6 +8,7 @@ cmake --build build --config Release
 ```bash
 ./__release__/evidences1-sorter.exe # Evidencia 1
 ./__release__/evidences2-sortlinear.exe # Evidencia 2
+./__release__/evidences3-heapbst.exe # Evidencia 3 -> out/sorted607-3.json, out/ips607-3.txt
 ```
 
 ## ¿Dónde encontraré los resultados?
