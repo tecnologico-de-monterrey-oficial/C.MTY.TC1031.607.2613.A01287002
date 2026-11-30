@@ -6,9 +6,6 @@
 #include <format>
 #include <stdexcept>
 
-static const char* MONTHS[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
-
 // Regresa el valor crudo de "key": ... (sin comillas si es string)
 static std::string field(const std::string& line, const std::string& key) {
     size_t pos = line.find("\"" + key + "\"");

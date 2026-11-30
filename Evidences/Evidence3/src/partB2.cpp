@@ -22,8 +22,6 @@ struct IPCount {
 };
 
 int main() {
-    const char *monthNames[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
     const char *predictions[4] = {"~ igual", "~ el doble", "~ un poco mas del doble", "~ cuatro veces"};
     const std::string filename = "data/log607-3.json";
 
@@ -141,7 +139,7 @@ int main() {
             for (const LogEntry &entry : sorted) {
                 DayTime dt = u64ToDayTime(entry.daytime);
                 outFile << std::format("{} {:02} {:04} {:02}:{:02}:{:02} {} {}\n",
-                    monthNames[dt.month - 1], +dt.day, +dt.year, +dt.hour, +dt.minute, +dt.second,
+                    MONTHS[dt.month - 1], +dt.day, +dt.year, +dt.hour, +dt.minute, +dt.second,
                     JSONParser::ipToString(entry.ip), entry.message);
             }
             outFile.close();
@@ -166,7 +164,7 @@ int main() {
         case 3: {
             // -- Top 10 de IPs --
             BinaryHeap<IPCount> ranking;
-            for (const auto &[ip, count] : tree.inorder()) ranking.push({ip, count});
+            tree.inorder([&](uint32_t ip, size_t count) { ranking.push({ip, count}); });
 
             std::cout << "Top 10 de IPs con mas registros" << std::endl;
             std::cout << std::format("{:<7}{:<18}{}\n", "Lugar", "IP", "Registros");

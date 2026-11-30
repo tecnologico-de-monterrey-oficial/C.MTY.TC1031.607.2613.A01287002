@@ -18,6 +18,9 @@ struct LogEntry {
     }
 };
 
+inline constexpr const char* MONTHS[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+
 class JSONParser {
 public:
     static LogEntry parseLine(const std::string& line);
