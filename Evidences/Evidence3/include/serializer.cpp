@@ -1,4 +1,5 @@
 #include "serializer.h"
+#include <chrono>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
@@ -38,9 +39,14 @@ LogEntry JSONParser::parseLine(const std::string& line) {
     if (dt.month == 0) throw std::runtime_error("Invalid month: " + month);
 
     int day = std::stoi(field(line, "day"));
-    if (day < 1 || day > 31) throw std::runtime_error("Invalid day: " + std::to_string(day));
+    int year = std::stoi(field(line, "year"));
+    // rechaza dias que no existen en ese mes y año (30 de febrero, 31 de abril)
+    if (day < 1 || day > 31 ||
+        !std::chrono::year_month_day{std::chrono::year{year}, std::chrono::month{(unsigned)dt.month},
+                                     std::chrono::day{(unsigned)day}}.ok())
+        throw std::runtime_error("Invalid day: " + std::to_string(day));
     dt.day = day;
-    dt.year = std::stoi(field(line, "year"));
+    dt.year = year;
 
     int h, m, s;
     std::string time = field(line, "time");
@@ -50,7 +56,10 @@ LogEntry JSONParser::parseLine(const std::string& line) {
     dt.minute = m;
     dt.second = s;
 
-    return {parseIP(field(line, "ip")), daytimeToU64(&dt), field(line, "message")};
+    std::string message = field(line, "message");
+    if (message.find_first_not_of(" \t") == std::string::npos) throw std::runtime_error("Empty message in: " + line);
+
+    return {parseIP(field(line, "ip")), daytimeToU64(&dt), message};
 }
 
 std::vector<LogEntry> JSONParser::readFile(const std::string& filename) {
