@@ -6,18 +6,18 @@ cmake --build build --config Release
 
 ## Ejecución:
 ```bash
-./__release__/evidences1-sorter.exe # Evidencia 1
-./__release__/evidences2-sortlinear.exe # Evidencia 2
-./__release__/evidences3-heapbst.exe # Evidencia 3 -> out/sorted607-3.json, out/ips607-3.txt
+./__release__/partA.exe  # Evidencia 1
+./__release__/partB1.exe # Evidencia 2.1  -> out/ips607-3.txt, out/sorted607-3.txt, out/range607.txt
+./__release__/partB2.exe # Evidencia 2.2  -> out/output607-1.out, out/output607-2.out
 ```
 
 ## ¿Dónde encontraré los resultados?
 ```sh
 # Caso 1
-out/output608.txt
+out/ips607-3.txt, out/sorted607-3.txt, out/range607.txt
 
 # Caso 2
-out/range607.txt
+out/output607-1.out, out/output607-2.out
 ```
 
 ## Video 
