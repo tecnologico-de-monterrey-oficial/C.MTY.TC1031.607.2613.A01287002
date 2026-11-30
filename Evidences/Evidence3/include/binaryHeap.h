@@ -8,6 +8,10 @@
 template <typename T>
 struct BinaryHeap {
     std::vector<T> datos;
+    bool minHeap;             // false: MaxHeap, true: MinHeap
+    size_t comparisons = 0;   // comparaciones entre elementos
+
+    BinaryHeap(bool minHeap = false) : minHeap(minHeap) {}
 
     void push(T val) {
         datos.push_back(std::move(val));
@@ -64,12 +68,18 @@ struct BinaryHeap {
     }
 
 private:
+    // true si a debe quedar arriba de b
+    bool before(const T& a, const T& b) {
+        comparisons++;
+        return minHeap ? b > a : a > b;
+    }
+
     void siftUp(size_t i) {
         auto indicePadre = [](size_t i) constexpr noexcept { return (i - 1) / 2; };
 
         while (i > 0) {
             size_t parent = indicePadre(i);
-            if (datos[i] > datos[parent]) {
+            if (before(datos[i], datos[parent])) {
                 std::swap(datos[i], datos[parent]);
                 i = parent;
             } else {
@@ -89,10 +99,10 @@ private:
             size_t hijoDer = hijoDerecho(i);
             size_t largest = i;
 
-            if (hijoIzq < size && datos[hijoIzq] > datos[largest]) {
+            if (hijoIzq < size && before(datos[hijoIzq], datos[largest])) {
                 largest = hijoIzq;
             }
-            if (hijoDer < size && datos[hijoDer] > datos[largest]) {
+            if (hijoDer < size && before(datos[hijoDer], datos[largest])) {
                 largest = hijoDer;
             }
 
