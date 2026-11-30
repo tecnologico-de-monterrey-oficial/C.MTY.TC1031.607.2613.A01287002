@@ -1,0 +1,23 @@
+
+45a7992 (HEAD -> main, origin/main, origin/HEAD) HEAD@{0}: pull: Fast-forward
+f078d8f HEAD@{1}: checkout: moving from evidences/evidence3/partB to main
+3de13dc HEAD@{2}: commit: Video and execution instructions
+c62bcd3 HEAD@{3}: commit: Remove redundancies
+d7b7d8e HEAD@{4}: commit: State machine of B2 entrypoint
+389282d HEAD@{5}: commit: Edit BATME
+e4afd17 HEAD@{6}: commit: Main entrypoint for evidence
+dce93d8 HEAD@{7}: commit: Serializer for this specific JSON file
+06acb7b HEAD@{8}: commit: Min/max heap
+2d27630 HEAD@{9}: commit: Inorder function
+df4c96e HEAD@{10}: commit: Renamed files to clearly identify segments
+9e84f32 HEAD@{11}: commit: Included serializer functions from Evidence 2 and adapted it fon JSON read
+f078d8f HEAD@{12}: checkout: moving from main to evidences/evidence3/partB
+f078d8f HEAD@{13}: pull: Fast-forward
+0048a92 HEAD@{14}: checkout: moving from evidences/evidence3/partA to main
+54e1df3 HEAD@{15}: commit: Implementación para seralización de parte B
+2ddfb7b HEAD@{16}: commit: Heap examples
+3282a99 HEAD@{17}: commit: Heap sort implementation
+b9f81b9 HEAD@{18}: commit: Main entrypoint
+1c43a26 HEAD@{19}: commit: Binary heap
+4646aee HEAD@{20}: commit: Evidence structure
+0048a92 HEAD@{21}: checkout: moving from main to evidences/evidence3/partA
