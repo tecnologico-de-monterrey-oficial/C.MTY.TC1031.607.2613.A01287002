@@ -2,6 +2,8 @@
 #include <memory>
 #include <cstdint>
 #include <algorithm>
+#include <utility>
+#include <vector>
 
 struct BSTNode {
     uint32_t ip;
@@ -18,6 +20,13 @@ class BST {
 
     static size_t height(const BSTNode* n) {
         return n ? 1 + std::max(height(n->left.get()), height(n->right.get())) : 0;
+    }
+
+    static void inorder(const BSTNode* n, std::vector<std::pair<uint32_t, size_t>>& out) {
+        if (!n) return;
+        inorder(n->left.get(), out);
+        out.push_back({n->ip, n->count});
+        inorder(n->right.get(), out);
     }
 
     template <typename F>
@@ -78,7 +87,14 @@ public:
     // shortcut: recursivo, profundidad = altura; si insertas IPs ya ordenadas el árbol degenera a lista
     size_t height() const { return height(root.get()); }
 
-    // visit(ip, count) en orden ascendente de IP
+    // visit(ip, count) en orden ascendente de IP (usado por partB1)
     template <typename F>
     void inorder(F visit) const { inorder(root.get(), visit); }
+
+    // pares (ip, apariciones) en orden ascendente de IP
+    std::vector<std::pair<uint32_t, size_t>> inorder() const {
+        std::vector<std::pair<uint32_t, size_t>> out;
+        inorder(root.get(), out);
+        return out;
+    }
 };
