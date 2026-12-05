@@ -3,10 +3,10 @@
 int main() {
     Heap<int> heap;
 
-    heap.insert(10);
-    heap.insert(20);
-    heap.insert(5);
-    heap.insert(15);
+    heap.push(10);
+    heap.push(20);
+    heap.push(5);
+    heap.push(15);
 
     std::cout << "Elementos del heap: ";
     for (const auto& elem : heap.data) {
@@ -14,7 +14,7 @@ int main() {
     }
     std::cout << std::endl;
 
-    heap.remove(20);
+    heap.pop(20);
 
     std::cout << "Elementos del heap después de borrar el 20: ";
     for (const auto& elem : heap.data) {
