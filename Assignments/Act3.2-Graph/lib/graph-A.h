@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <iostream>
+#include <queue>
 
 // Grafo dirigido y ponderado guardado en una matriz de adyacencia.
 // matrix[i][j] = peso de la arista del vértice i al vértice j.
@@ -22,6 +23,7 @@ public:
     void addEdge(std::string from, std::string to, int weight = 1);
     void removeEdge(std::string from, std::string to);
     void printGraph();
+    void BFS(std::string startVertex);
     void DFS(std::string startVertex);
     int Dijkstra(std::string from, std::string to);
     int findVertexIndex(std::string vertex);
@@ -105,6 +107,35 @@ void GraphAdjacent::removeEdge(std::string from, std::string to) {
         return;
     }
     matrix[f][t] = 0;
+}
+
+// Recorrido en anchura desde `startVertex`. Imprime los vértices en orden de visita.
+void GraphAdjacent::BFS(std::string startVertex) {
+    int start = findVertexIndex(startVertex);
+    if (start == -1) {
+        std::cerr << "El vértice inicial no existe." << std::endl;
+        return;
+    }
+
+    bool visited[MAX_VERTICES] = {};
+    std::queue<int> pending;  // vértices descubiertos que aún falta visitar
+    visited[start] = true;
+    pending.push(start);
+
+    while (!pending.empty()) {
+        int current = pending.front();
+        pending.pop();
+        std::cout << vertices[current] << " ";
+
+        // Agregar a la cola los vecinos que todavía no se visitaron
+        for (int next = 0; next < size; ++next) {
+            if (matrix[current][next] > 0 && !visited[next]) {
+                visited[next] = true;
+                pending.push(next);
+            }
+        }
+    }
+    std::cout << std::endl;
 }
 
 // Visita el vértice `index` y, de forma recursiva, sus vecinos que aún no se visitaron.
