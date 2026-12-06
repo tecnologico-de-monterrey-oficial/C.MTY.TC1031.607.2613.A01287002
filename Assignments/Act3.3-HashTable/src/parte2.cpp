@@ -11,22 +11,29 @@
 #include "hashPolinomial.h"
 
 int main() {
+    const std::vector<std::string> bajas = {"A01287161", "A01287044", "A00844802"};
+    const std::vector<std::string> busquedas = {"A01724225", "A00846007", "A00844457", "A00845422", "A00843645", "A01287161"};
+    const std::vector<std::string> altas = {"A00846007", "A01700026", "A01287161", "A01700009"};
     const char* nombres[3] = {"h(k) = numero mod m", "Polinomial base 31 (con la A)", "Multiplicativa con primo"};
     const HashFn funciones[3] = {hashMatricula, hashPolinomial, hashPrimo};
     const int tamanos[2] = {31, 67};
+    const std::string filename = "data/Students.csv";
 
-    int option = 0;
-    int opcionHash = 0;
-    int m = 31;
-    int nuevoM = 0;
-    HashFn hash = hashMatricula;
-    std::string matricula;
-    std::vector<std::string> matriculas;
+    int prediccion = 0;
+    int fallan = 0;
+    std::string input;
     Estadisticas e;
     Estadisticas s;
 
-    // Lo que cada opcion produce se arma en estos streams; al final de la
-    // iteracion se imprime en pantalla y se agrega a su archivo en out/
+    // -- Carga del archivo --
+    std::vector<std::string> matriculas = cargarMatriculas(filename);
+    if (matriculas.empty()) {
+        std::cerr << "No se pudo leer " << filename << std::endl;
+        return 1;
+    }
+
+    // Lo que produce cada paso se arma en estos streams; al final del paso se
+    // imprime en pantalla y se guarda en su archivo en out/
     std::ostringstream osEnc;
     std::ostringstream osSon;
     std::ostringstream osCmp;
@@ -37,167 +44,124 @@ int main() {
     std::ofstream outCmp("out/funciones.out");
 
     // Las tres tablas siempre se modifican juntas; la ultima es la de prueba sin lapidas
-    TablaEncadenamiento enc(m, hash);
-    TablaSondeoLineal son(m, hash);
-    TablaSondeoLineal sonSin(m, hash);
+    TablaEncadenamiento enc(31);
+    TablaSondeoLineal son(31);
+    TablaSondeoLineal sonSin(31);
     sonSin.sinLapidas = true;
 
-    while (true) {
-        std::cout << "\n--- Menu Tablas Hash (m = " << enc.m << ") ---\n"
-                  << "1. Cargar Students.csv\n"
-                  << "2. Insertar una matricula\n"
-                  << "3. Eliminar una matricula\n"
-                  << "4. Buscar una matricula\n"
-                  << "5. Imprimir las tablas\n"
-                  << "6. Estadisticas\n"
-                  << "7. Rehash\n"
-                  << "8. Comparar funciones hash\n"
-                  << "9. Salir\n"
-                  << "Opcion: ";
-
-        if (!(std::cin >> option)) {
-            if (std::cin.eof()) return 0;
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "Entrada invalida.\n";
-            continue;
-        }
-
-        // Las opciones 2, 3 y 4 piden una matricula; validamos antes de usarla
-        if (option >= 2 && option <= 4) {
-            std::cout << "Matricula (ej. A01287044): ";
-            if (!(std::cin >> matricula)) return 0;
-            if (matricula.size() < 2 || matricula.size() > 10 || matricula[0] != 'A' ||
-                matricula.find_first_not_of("0123456789", 1) != std::string::npos) {
-                std::cout << "Matricula invalida.\n";
-                continue;
-            }
-        }
-
+    for (int paso = 1; paso <= 7; ++paso) {
         osEnc.str("");
         osSon.str("");
         osCmp.str("");
 
-        switch (option) {
-            case 1: // Cargar el csv
-                std::cout << "Funcion hash:\n1. h(k) = numero mod m\n2. Polinomial base 31 (con la A)\n"
-                          << "3. Multiplicativa con primo\nElige: ";
-                if (!(std::cin >> opcionHash) || opcionHash < 1 || opcionHash > 3) {
+        switch (paso) {
+            case 1: // Cargar Students.csv con m = 31
+                std::cout << "Prediccion: cual tendra peor promedio de busqueda?\n"
+                          << "1. Encadenamiento\n2. Sondeo lineal\nElige: ";
+                while (!(std::cin >> prediccion) || prediccion < 1 || prediccion > 2) {
                     if (std::cin.eof()) return 0;
                     std::cin.clear();
                     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                    std::cout << "Opcion invalida.\n";
-                    break;
-                }
-                hash = funciones[opcionHash - 1];
-
-                std::cout << "Tamano de la tabla m: ";
-                if (!(std::cin >> m) || m <= 0) {
-                    if (std::cin.eof()) return 0;
-                    std::cin.clear();
-                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                    std::cout << "Entrada invalida.\n";
-                    break;
+                    std::cout << "Opcion invalida.\nElige: ";
                 }
 
-                matriculas = cargarMatriculas("data/Students.csv");
-                if (matriculas.empty()) {
-                    std::cout << "No se pudo leer data/Students.csv.\n";
-                    break;
-                }
-                enc = TablaEncadenamiento(m, hash);
-                son = TablaSondeoLineal(m, hash);
-                sonSin = TablaSondeoLineal(m, hash);
-                sonSin.sinLapidas = true;
                 for (const auto& x : matriculas) {
                     enc.insertar(x);
                     son.insertar(x);
                     sonSin.insertar(x);
                 }
-                osEnc << "=== Encadenamiento: carga de " << matriculas.size() << " matriculas, m = " << m
-                      << ", " << nombres[opcionHash - 1] << " ===\n";
-                osSon << "=== Sondeo lineal: carga de " << matriculas.size() << " matriculas, m = " << m
-                      << ", " << nombres[opcionHash - 1] << " ===\n";
-                break;
+                e = enc.estadisticas();
+                s = son.estadisticas();
 
-            case 2: { // Insertar
-                ResultadoInsercion r = enc.insertar(matricula);
-                osEnc << "=== Encadenamiento: insertar " << matricula << " ===\n"
-                      << (r.insertada ? "insertada en la lista " + std::to_string(r.casilla) : "rechazada")
-                      << ", " << r.costo << " comparaciones\n";
-                r = son.insertar(matricula);
-                sonSin.insertar(matricula);
-                osSon << "=== Sondeo lineal: insertar " << matricula << " ===\n"
-                      << (r.insertada ? "insertada en la casilla " + std::to_string(r.casilla) : "rechazada")
-                      << ", " << r.costo << " sondeos\n";
-                break;
-            }
-
-            case 3: // Eliminar
-                osEnc << "=== Encadenamiento: eliminar " << matricula << " ===\n"
-                      << (enc.eliminar(matricula) ? "eliminada" : "no estaba") << "\n";
-                osSon << "=== Sondeo lineal: eliminar " << matricula << " ===\n"
-                      << (son.eliminar(matricula) ? "marcada BORRADA" : "no estaba") << "\n";
-                sonSin.eliminar(matricula);
-                break;
-
-            case 4: { // Buscar
-                ResultadoEncadenamiento re = enc.buscar(matricula);
-                ResultadoSondeo rs = son.buscar(matricula);
-                ResultadoSondeo rsin = sonSin.buscar(matricula);
-                osEnc << "=== Encadenamiento: buscar " << matricula << " ===\n"
-                      << (re.encontrada ? "encontrada" : "NO encontrada")
-                      << ", " << re.comparaciones << " comparaciones\n";
-                osSon << "=== Sondeo lineal: buscar " << matricula << " ===\n"
-                      << "con lapidas: "
-                      << (rs.casilla != -1 ? "casilla " + std::to_string(rs.casilla) : "NO encontrada")
-                      << ", " << rs.sondeos << " sondeos\n"
-                      << "sin lapidas: "
-                      << (rsin.casilla != -1 ? "casilla " + std::to_string(rsin.casilla) : "NO encontrada")
-                      << ", " << rsin.sondeos << " sondeos\n";
-                break;
-            }
-
-            case 5: // Imprimir
-                osEnc << "=== Encadenamiento ===\n";
+                osEnc << "=== Paso 1: carga con m = 31 ===\n";
                 enc.imprimir(osEnc);
-                osSon << "=== Sondeo lineal ===\n";
+                imprimirEstadisticas(osEnc, e);
+                osSon << "=== Paso 1: carga con m = 31 ===\n";
                 son.imprimir(osSon);
-                osSon << "=== Sondeo lineal sin lapidas ===\n";
-                sonSin.imprimir(osSon);
+                imprimirEstadisticas(osSon, s);
+
+                osSon << "Tu prediccion: " << (prediccion == 1 ? "encadenamiento" : "sondeo lineal") << "\n"
+                      << "Resultado observado: "
+                      << (e.promedio > s.promedio ? "encadenamiento" : "sondeo lineal") << " ("
+                      << e.promedio << " contra " << s.promedio << ")\n";
                 break;
 
-            case 6: // Estadisticas
-                osEnc << "=== Encadenamiento: estadisticas ===\n";
-                imprimirEstadisticas(osEnc, enc.estadisticas());
-                osSon << "=== Sondeo lineal: estadisticas ===\n";
-                imprimirEstadisticas(osSon, son.estadisticas());
-                osSon << "=== Sondeo lineal sin lapidas: estadisticas ===\n";
-                imprimirEstadisticas(osSon, sonSin.estadisticas());
+            case 2: // Bajas
+                osEnc << "=== Paso 2: bajas ===\n";
+                osSon << "=== Paso 2: bajas ===\n";
+                for (const auto& x : bajas) {
+                    osEnc << "eliminar " << x << ": " << (enc.eliminar(x) ? "ok" : "no estaba") << "\n";
+                    osSon << "eliminar " << x << ": " << (son.eliminar(x) ? "ok" : "no estaba") << "\n";
+                    sonSin.eliminar(x);
+                }
+                enc.imprimir(osEnc);
+                son.imprimir(osSon);
                 break;
 
-            case 7: // Rehash
-                std::cout << "Nuevo tamano de la tabla: ";
-                if (!(std::cin >> nuevoM) || nuevoM <= 0) {
+            case 3: // Busquedas
+                std::cout << "Prediccion: cuantas de las 6 busquedas fallan sin lapidas?\nElige (0 a 6): ";
+                while (!(std::cin >> prediccion) || prediccion < 0 || prediccion > 6) {
                     if (std::cin.eof()) return 0;
                     std::cin.clear();
                     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                    std::cout << "Entrada invalida.\n";
-                    break;
+                    std::cout << "Opcion invalida.\nElige (0 a 6): ";
                 }
-                enc.rehash(nuevoM);
-                son.rehash(nuevoM);
-                sonSin.rehash(nuevoM);
-                osEnc << "=== Encadenamiento: rehash a m = " << nuevoM << " ===\n";
-                osSon << "=== Sondeo lineal: rehash a m = " << nuevoM << " ===\n";
+
+                osEnc << "=== Paso 3: busquedas ===\n";
+                osSon << "=== Paso 3: busquedas (con lapidas | sin lapidas) ===\n";
+                fallan = 0;
+                for (const auto& x : busquedas) {
+                    ResultadoEncadenamiento re = enc.buscar(x);
+                    ResultadoSondeo rs = son.buscar(x);
+                    ResultadoSondeo rsin = sonSin.buscar(x);
+                    // Falla sin lapidas: la matricula esta en la tabla pero el modo de prueba no la encuentra
+                    if (rs.casilla != -1 && rsin.casilla == -1) fallan++;
+                    osEnc << x << ": " << (re.encontrada ? "encontrada" : "NO encontrada")
+                          << ", " << re.comparaciones << " comparaciones\n";
+                    osSon << x << ": "
+                          << (rs.casilla != -1 ? "casilla " + std::to_string(rs.casilla) : "NO encontrada")
+                          << ", " << rs.sondeos << " sondeos | "
+                          << (rsin.casilla != -1 ? "casilla " + std::to_string(rsin.casilla) : "NO encontrada")
+                          << ", " << rsin.sondeos << " sondeos\n";
+                }
+                osSon << "Tu prediccion: " << prediccion << "\n"
+                      << "Fallan sin lapidas: " << fallan << "\n";
                 break;
 
-            case 8: // Comparar funciones hash (sin bajas) con m = 31 y m = 67
-                matriculas = cargarMatriculas("data/Students.csv");
-                if (matriculas.empty()) {
-                    std::cout << "No se pudo leer data/Students.csv.\n";
-                    break;
+            case 4: // Altas
+                osEnc << "=== Paso 4: altas ===\n";
+                osSon << "=== Paso 4: altas ===\n";
+                for (const auto& x : altas) {
+                    ResultadoInsercion re = enc.insertar(x);
+                    ResultadoInsercion rs = son.insertar(x);
+                    osEnc << x << ": "
+                          << (re.insertada ? "insertada en la lista " + std::to_string(re.casilla) : "rechazada")
+                          << ", " << re.costo << " comparaciones\n";
+                    osSon << x << ": "
+                          << (rs.insertada ? "insertada en la casilla " + std::to_string(rs.casilla) : "rechazada")
+                          << ", " << rs.costo << " sondeos\n";
                 }
+                break;
+
+            case 5: // Estadisticas
+                osEnc << "=== Paso 5: estadisticas ===\n";
+                imprimirEstadisticas(osEnc, enc.estadisticas());
+                osSon << "=== Paso 5: estadisticas ===\n";
+                imprimirEstadisticas(osSon, son.estadisticas());
+                break;
+
+            case 6: // Rehash a m = 67
+                enc.rehash(67);
+                son.rehash(67);
+                osEnc << "=== Paso 6: rehash a m = 67 ===\n";
+                enc.imprimir(osEnc);
+                imprimirEstadisticas(osEnc, enc.estadisticas());
+                osSon << "=== Paso 6: rehash a m = 67 ===\n";
+                son.imprimir(osSon);
+                imprimirEstadisticas(osSon, son.estadisticas());
+                break;
+
+            case 7: // Comparacion de funciones hash (sin bajas)
                 osCmp << "=== Comparacion de funciones hash ===\n"
                       << "Funcion | m | Vacias (enc / sondeo) | Lista mas larga | Bloque mas largo\n";
                 for (int f = 0; f < 3; ++f) {
@@ -215,22 +179,14 @@ int main() {
                     }
                 }
                 break;
-
-            case 9: // Salir
-                std::cout << "Adios.\n";
-                return 0;
-
-            default:
-                std::cout << "Opcion invalida.\n";
         }
 
         // Pantalla y archivos en out/
         std::cout << "\n" << osEnc.str() << osSon.str() << osCmp.str();
-        if (!osEnc.str().empty()) outEnc << osEnc.str() << "\n";
-        if (!osSon.str().empty()) outSon << osSon.str() << "\n";
-        if (!osCmp.str().empty()) outCmp << osCmp.str() << "\n";
-        outEnc.flush();
-        outSon.flush();
-        outCmp.flush();
+        outEnc << osEnc.str() << "\n";
+        outSon << osSon.str() << "\n";
+        outCmp << osCmp.str() << "\n";
     }
+
+    return 0;
 }
