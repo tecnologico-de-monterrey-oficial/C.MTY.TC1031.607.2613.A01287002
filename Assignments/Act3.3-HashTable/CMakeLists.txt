@@ -27,3 +27,4 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${RELEASE_OUTPUT_DIR}")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${RELEASE_OUTPUT_DIR}")
 
 add_executable(ActividadHashTable  src/main.cpp)     # Actividades en clase
+add_executable(ActividadHashParte2  src/parte2.cpp)   # Parte 2 (tarea)
