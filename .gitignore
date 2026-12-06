@@ -4,3 +4,5 @@ __release__/
 .vscode/
 evidences/evidence*/out/*
 !evidences/evidence*/out/.gitkeep
+Assignments/Act*/out/*
+!Assignments/Act*/out/.gitkeep
