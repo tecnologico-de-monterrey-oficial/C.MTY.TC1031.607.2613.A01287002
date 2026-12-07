@@ -41,35 +41,74 @@ inline bool parseMode(const std::string& time, const std::string& km, Arista& ed
     return parseDuration(time, edge.minutos[mode]) && parseKm(km, edge.km[mode]);
 }
 
-// Carga el CSV en el grafo. Los renglones inválidos se omiten y se guarda el motivo en `errors`.
-inline int loadGraph(const std::string& path, Graph& graph, std::vector<std::string>& errors) {
+// Un renglón válido del archivo.
+struct Ruta {
+    std::string origen, destino;
+    Arista datos;
+};
+
+struct Carga {
+    std::vector<Ruta> rutas;           // renglones válidos, en orden del archivo
+    std::vector<std::string> errores;  // un mensaje por renglón descartado
+    int leidos = 0;                    // renglones de datos (sin encabezado)
+};
+
+// Regresa el motivo por el que el renglón se descarta, o "" si es válido.
+inline std::string validateRow(const std::vector<std::string>& f, Arista& edge) {
+    if (f.size() != 6) return "no tiene exactamente 6 campos";
+    if (f[0].empty() || f[1].empty()) return "ciudad de origen o destino vacía";
+    if (normalizar(f[0]) == normalizar(f[1])) return "origen y destino son la misma ciudad";
+    if (!parseMode(f[2], f[3], edge, TREN)) return "tiempo o distancia de tren inválidos";
+    if (!parseMode(f[4], f[5], edge, CARRO)) return "tiempo o distancia de carro inválidos";
+    if (!edge.existe(TREN) && !edge.existe(CARRO)) return "sin datos de tren ni de carro";
+    return "";
+}
+
+// True si el grafo ya tiene la conexión origen -> destino.
+inline bool hasEdge(const Graph& g, const std::string& from, const std::string& to) {
+    int u = g.getVertexIndex(from), v = g.getVertexIndex(to);
+    if (u == -1 || v == -1) return false;
+    for (const Arista& e : g.adj[u]) if (e.destino == v) return true;
+    return false;
+}
+
+// Lee el CSV y construye el grafo. Las ciudades se agregan solo desde renglones válidos;
+// los inválidos o repetidos (se conserva el primero) se omiten y quedan en `carga.errores`.
+inline Carga loadGraph(const std::string& path, Graph& graph) {
+    Carga carga;
     std::ifstream file(path);
+    if (!file) file.open("../" + path);  // ejecutado desde __release__/
     std::string line;
-    int lineNumber = 0, loaded = 0;
+    int lineNumber = 0;
 
     while (std::getline(file, line)) {
         lineNumber++;
         if (lineNumber == 1) continue;  // encabezado
         if (!line.empty() && line.back() == '\r') line.pop_back();
+        carga.leidos++;
 
         std::vector<std::string> f = splitCsv(line);
         Arista edge;
-        std::string reason;
-
-        if (f.size() != 6) reason = "no tiene 6 campos";
-        else if (f[0].empty() || f[1].empty()) reason = "falta una ciudad";
-        else if (!parseMode(f[2], f[3], edge, TREN)) reason = "tren inválido";
-        else if (!parseMode(f[4], f[5], edge, CARRO)) reason = "carro inválido";
+        std::string reason = validateRow(f, edge);
+        if (reason.empty() && hasEdge(graph, f[0], f[1])) reason = "conexión repetida (se conserva la primera)";
 
         if (!reason.empty()) {
-            errors.push_back("Línea " + std::to_string(lineNumber) + ": " + reason + " -> " + line);
+            carga.errores.push_back("Línea " + std::to_string(lineNumber) + ": " + reason + "  [" + line + "]");
             continue;
         }
 
-        int from = graph.addVertex(f[0]);
-        int to = graph.addVertex(f[1]);
-        if (edge.existe(TREN) || edge.existe(CARRO)) graph.addEdge(from, to, edge);
-        loaded++;
+        graph.addEdge(graph.addVertex(f[0]), graph.addVertex(f[1]), edge);
+        carga.rutas.push_back({f[0], f[1], edge});
     }
-    return loaded;
+    return carga;
+}
+
+// Muestra los renglones descartados y el resumen de la carga.
+inline void printLoadSummary(const Carga& carga, const Graph& graph) {
+    for (const std::string& e : carga.errores) std::cout << "  " << e << "\n";
+    std::cout << "Renglones leidos: " << carga.leidos
+              << ", validos: " << carga.rutas.size()
+              << ", descartados: " << carga.errores.size() << "\n"
+              << "Ciudades en el grafo: " << graph.nombres.size() << "\n";
+    graph.indice.printStats();
 }
