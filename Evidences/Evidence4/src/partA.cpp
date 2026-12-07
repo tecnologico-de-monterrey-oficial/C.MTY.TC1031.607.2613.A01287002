@@ -22,13 +22,10 @@ void printRoute(const Graph& g, int from, int to, Medio medium, Metrica metric) 
 
 int main() {
     Graph graph;
-    std::vector<std::string> errors;
-    int loaded = loadGraph("data/EuropeCities2026.csv", graph, errors);
+    Carga carga = loadGraph("data/EuropeCities2026.csv", graph);
 
-    std::cout << "== Carga ==\n"
-              << "Renglones válidos: " << loaded << ", ciudades: " << graph.nombres.size() << "\n"
-              << "Renglones omitidos: " << errors.size() << "\n";
-    for (const std::string& e : errors) std::cout << "  " << e << "\n";
+    std::cout << "== Carga ==\n";
+    printLoadSummary(carga, graph);
 
     std::cout << "\n== Tabla hash ==\n";
     graph.indice.printStats();
