@@ -30,12 +30,16 @@ struct EstadisticasHash {
     int m, n;
     double alpha;
     int vacias, mayor, rehashes;
+    double promedio;  // comparaciones promedio de una búsqueda exitosa
 };
+
+using FuncionHash = int (*)(const std::string&, int);
 
 // Encadenamiento (Act 3.3): clave = nombre normalizado, valor = índice del vértice.
 struct HashTable {
     int m = 11, n = 0, rehashes = 0;
     std::vector<std::list<std::pair<std::string, int>>> table;
+    FuncionHash fn = &HashTable::hash;   // se puede cambiar para el experimento B.3
 
     HashTable() : table(m) {}
 
@@ -44,6 +48,11 @@ struct HashTable {
         long long h = 0;
         for (unsigned char c : k) h = (h * 31 + c) % m;
         return (int)h;
+    }
+
+    // Función mala a propósito: código del primer carácter mod m
+    static int primerCaracter(const std::string& k, int m) {
+        return k.empty() ? 0 : (unsigned char)k[0] % m;
     }
 
     static bool esPrimo(int x) {
@@ -56,7 +65,7 @@ struct HashTable {
 
     ResultadoBusqueda search(const std::string& key) const {
         int comparaciones = 0;
-        for (const auto& p : table[hash(key, m)]) {
+        for (const auto& p : table[fn(key, m)]) {
             comparaciones++;
             if (p.first == key) return {true, p.second, comparaciones};
         }
@@ -66,7 +75,7 @@ struct HashTable {
     // Rechaza claves repetidas
     bool insert(const std::string& key, int value) {
         if (search(key).encontrada) return false;
-        table[hash(key, m)].push_back({key, value});
+        table[fn(key, m)].push_back({key, value});
         n++;
         if ((double)n / m > 0.75) rehash(siguientePrimo(2 * m));
         return true;
@@ -75,18 +84,21 @@ struct HashTable {
     void rehash(int nuevoM) {
         std::vector<std::list<std::pair<std::string, int>>> nueva(nuevoM);
         for (const auto& lista : table)
-            for (const auto& p : lista) nueva[hash(p.first, nuevoM)].push_back(p);
+            for (const auto& p : lista) nueva[fn(p.first, nuevoM)].push_back(p);
         table = std::move(nueva);
         m = nuevoM;
         rehashes++;
     }
 
     EstadisticasHash stats() const {
-        EstadisticasHash e{m, n, (double)n / m, 0, 0, rehashes};
+        EstadisticasHash e{m, n, (double)n / m, 0, 0, rehashes, 0};
+        long long suma = 0;  // el k-ésimo elemento de una lista cuesta k comparaciones
         for (const auto& l : table) {
             if (l.empty()) e.vacias++;
             if ((int)l.size() > e.mayor) e.mayor = l.size();
+            suma += (long long)l.size() * (l.size() + 1) / 2;
         }
+        e.promedio = n ? (double)suma / n : 0;
         return e;
     }
 

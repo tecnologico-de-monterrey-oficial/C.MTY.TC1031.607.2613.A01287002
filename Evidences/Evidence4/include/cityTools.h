@@ -82,7 +82,7 @@ inline Respuesta showRoute(const Graph& graph, int from, int to, Medio medium, M
     answer.totals = pathTotals(graph, answer.path, medium);
     std::cout << "  " << (metric == KM ? "Más corta (km)    " : "Más rápida (tiempo)") << ": " << graph.camino(r, to) << "\n"
               << "      Total: " << answer.totals.km << " km, " << formatTime(answer.totals.minutes) << " h, "
-              << answer.totals.legs << " tramos\n"
+              << answer.totals.legs << (answer.totals.legs == 1 ? " tramo" : " tramos") << "\n"
               << "      Dijkstra: push=" << r.push << " pop=" << r.pop << " descartados=" << r.descartados
               << " relajaciones=" << r.relajaciones << "\n";
     return answer;
