@@ -23,6 +23,7 @@ void printRoute(const Graph& g, int from, int to, Medio medium, Metrica metric) 
 int main() {
     Graph graph;
     Carga carga = loadGraph("data/EuropeCities2026.csv", graph);
+    if (carga.rutas.empty()) { std::cerr << "No se pudo cargar el CSV\n"; return 1; }
 
     std::cout << "== Carga ==\n";
     printLoadSummary(carga, graph);

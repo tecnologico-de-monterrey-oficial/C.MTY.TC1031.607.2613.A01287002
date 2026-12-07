@@ -4,7 +4,8 @@
 
 int main() {
     Graph graph;
-    loadGraph("data/EuropeCities2026.csv", graph);
+    Carga carga = loadGraph("data/EuropeCities2026.csv", graph);
+    if (carga.rutas.empty()) { std::cerr << "No se pudo cargar el CSV\n"; return 1; }
 
     // Predicción escrita antes de correr: las letras minúsculas (97..122) caen en casillas
     // distintas con "primer carácter mod m", así que a lo sumo se usan 26 casillas y la lista

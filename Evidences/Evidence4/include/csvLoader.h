@@ -77,6 +77,7 @@ inline bool hasEdge(const Graph& g, const std::string& from, const std::string& 
 inline Carga loadGraph(const std::string& path, Graph& graph) {
     Carga carga;
     std::ifstream file(path);
+    if (!file) file.open("../" + path);  // ejecutado desde __release__/
     std::string line;
     int lineNumber = 0;
 
